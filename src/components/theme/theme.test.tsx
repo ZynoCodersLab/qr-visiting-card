@@ -5,8 +5,13 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ThemeProvider, useTheme } from "@/components/theme/theme-provider";
+import {
+  applyThemeToDocument,
+  ThemeProvider,
+  useTheme,
+} from "@/components/theme/theme-provider";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { THEME_STORAGE_KEY } from "@/lib/theme";
 
@@ -89,6 +94,23 @@ describe("ThemeProvider", () => {
     expect(document.documentElement).toHaveClass("dark");
     expect(document.documentElement.style.colorScheme).toBe("dark");
     expect(meta).toHaveAttribute("content", "#0B1120");
+  });
+
+  it("registers one media listener set per provider", () => {
+    const media = setSystemDark(false);
+    const mediaAdd = vi.spyOn(media, "addEventListener");
+    const storageAdd = vi.spyOn(window, "addEventListener");
+
+    render(
+      <ThemeProvider>
+        <ThemeProbe />
+      </ThemeProvider>,
+    );
+
+    expect(mediaAdd).toHaveBeenCalledTimes(1);
+    expect(
+      storageAdd.mock.calls.filter(([type]) => type === "storage"),
+    ).toHaveLength(1);
   });
 
   it("updates every theme-color meta tag for the resolved theme", async () => {
@@ -245,5 +267,196 @@ describe("ThemeProvider", () => {
       "useTheme must be used within ThemeProvider",
     );
     consoleError.mockRestore();
+  });
+
+  it("creates a theme-color meta tag when missing and reuses it on later changes", () => {
+    applyThemeToDocument("dark");
+    expect(document.documentElement).toHaveClass("dark");
+    expect(document.documentElement.style.colorScheme).toBe("dark");
+    let metas = document.querySelectorAll('meta[name="theme-color"]');
+    expect(metas).toHaveLength(1);
+    expect(metas[0]).toHaveAttribute("content", "#0B1120");
+
+    applyThemeToDocument("light");
+    expect(document.documentElement).not.toHaveClass("dark");
+    expect(document.documentElement.style.colorScheme).toBe("light");
+    metas = document.querySelectorAll('meta[name="theme-color"]');
+    expect(metas).toHaveLength(1);
+    expect(metas[0]).toHaveAttribute("content", "#F8FAFC");
+  });
+
+  it("ignores storage events from a different storage area", async () => {
+    setSystemDark(false);
+    render(
+      <ThemeProvider>
+        <ThemeProbe />
+      </ThemeProvider>,
+    );
+
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent("storage", {
+          key: THEME_STORAGE_KEY,
+          newValue: "dark",
+          storageArea: window.sessionStorage,
+        }),
+      );
+    });
+
+    expect(screen.getByTestId("preference")).toHaveTextContent("system");
+    expect(screen.getByTestId("resolved")).toHaveTextContent("light");
+    expect(document.documentElement).not.toHaveClass("dark");
+  });
+
+  it("falls back to system when a storage event carries an invalid preference", async () => {
+    window.localStorage.setItem(THEME_STORAGE_KEY, "dark");
+    setSystemDark(false);
+    render(
+      <ThemeProvider>
+        <ThemeProbe />
+      </ThemeProvider>,
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId("preference")).toHaveTextContent("dark");
+    });
+
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent("storage", {
+          key: THEME_STORAGE_KEY,
+          newValue: "sepia",
+          storageArea: window.localStorage,
+        }),
+      );
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId("preference")).toHaveTextContent("system");
+    });
+    expect(screen.getByTestId("resolved")).toHaveTextContent("light");
+    expect(document.documentElement).not.toHaveClass("dark");
+  });
+
+  it("resets to system when the theme key is cleared with a null new value", async () => {
+    window.localStorage.setItem(THEME_STORAGE_KEY, "dark");
+    setSystemDark(false);
+    render(
+      <ThemeProvider>
+        <ThemeProbe />
+      </ThemeProvider>,
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId("preference")).toHaveTextContent("dark");
+    });
+
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent("storage", {
+          key: THEME_STORAGE_KEY,
+          newValue: null,
+          storageArea: window.localStorage,
+        }),
+      );
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId("preference")).toHaveTextContent("system");
+    });
+    expect(document.documentElement).not.toHaveClass("dark");
+  });
+
+  it("keeps a blocked storage choice in memory when the system theme changes", async () => {
+    const media = setSystemDark(true);
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new DOMException("Blocked", "SecurityError");
+    });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("Quota exceeded", "QuotaExceededError");
+    });
+    render(
+      <ThemeProvider>
+        <ThemeProbe />
+      </ThemeProvider>,
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId("resolved")).toHaveTextContent("dark");
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Set light" }));
+    expect(screen.getByTestId("preference")).toHaveTextContent("light");
+
+    act(() => {
+      media.trigger(false);
+    });
+    act(() => {
+      media.trigger(true);
+    });
+    expect(screen.getByTestId("preference")).toHaveTextContent("light");
+    expect(screen.getByTestId("resolved")).toHaveTextContent("light");
+    expect(document.documentElement).not.toHaveClass("dark");
+  });
+});
+
+describe("ThemeToggle", () => {
+  it("exposes an accessible label and marks the active preference in the menu", async () => {
+    const user = userEvent.setup();
+    setSystemDark(false);
+    render(
+      <ThemeProvider>
+        <ThemeToggle />
+      </ThemeProvider>,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Color theme" });
+    await user.click(trigger);
+
+    expect(
+      await screen.findByRole("menuitemradio", { name: "System" }),
+    ).toHaveAttribute("aria-checked", "true");
+    expect(
+      screen.getByRole("menuitemradio", { name: "Light" }),
+    ).toHaveAttribute("aria-checked", "false");
+    expect(screen.getByRole("menuitemradio", { name: "Dark" })).toHaveAttribute(
+      "aria-checked",
+      "false",
+    );
+
+    await user.click(screen.getByRole("menuitemradio", { name: "Light" }));
+    await waitFor(() => {
+      expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("light");
+    });
+    expect(document.documentElement).not.toHaveClass("dark");
+
+    await user.click(trigger);
+    expect(
+      await screen.findByRole("menuitemradio", { name: "Light" }),
+    ).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("opens from the keyboard and returns focus to the trigger on Escape", async () => {
+    const user = userEvent.setup();
+    setSystemDark(false);
+    render(
+      <ThemeProvider>
+        <ThemeToggle />
+      </ThemeProvider>,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Color theme" });
+    await user.tab();
+    expect(trigger).toHaveFocus();
+
+    await user.keyboard("{Enter}");
+    expect(
+      await screen.findByRole("menuitemradio", { name: "Dark" }),
+    ).toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("menuitemradio", { name: "Dark" }),
+      ).not.toBeInTheDocument();
+    });
+    expect(trigger).toHaveFocus();
   });
 });

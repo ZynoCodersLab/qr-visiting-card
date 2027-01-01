@@ -74,8 +74,8 @@ Set the visual language, color tokens, typography, spacing, responsive split wor
   - [x] Build single mount `WorkspaceShell`, update `/` and `not-found.tsx`, and verify responsive, theme, reduced motion, and subpath checks on `out/` (AC-7, AC-8, AC-9, AC-10)
   - [x] Write root `design.md` documenting tokens, contrast ratios, font sizes, theme script hash, components, and card presets (AC-1)
 - [x] Verify it: `/check verify design system & UI foundation`
-- [ ] Test it: `/test design system & UI foundation`
-- [ ] Review it (fresh model): `/check review design system & UI foundation`
+- [x] Test it: `/test design system & UI foundation`
+- [x] Review it (fresh model): `/check review design system & UI foundation`
 - [ ] Document it: `/document design system & UI foundation`
 
 ## Slice 1: Core card generator loop

@@ -1,9 +1,12 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { useEffect } from "react";
 import { describe, expect, it, vi } from "vitest";
 import NotFound from "@/app/not-found";
 import { AppFooter } from "@/components/layout/app-footer";
 import { AppHeader } from "@/components/layout/app-header";
+import { BrandMark } from "@/components/layout/brand-mark";
+import { SkipLink } from "@/components/layout/skip-link";
 import { WorkspaceShell } from "@/components/layout/workspace-shell";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 
@@ -80,6 +83,97 @@ describe("WorkspaceShell", () => {
     expect(onEditorMount).toHaveBeenCalledTimes(1);
     expect(onPreviewMount).toHaveBeenCalledTimes(1);
   });
+
+  it("defaults to a span heading and the Edit tab, with h1 opt in", () => {
+    const { rerender } = render(
+      <ThemeProvider>
+        <WorkspaceShell
+          editorSlot={<div>Editor content</div>}
+          previewSlot={<div>Preview content</div>}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByText("QR Visiting Card").tagName).toBe("SPAN");
+    expect(
+      screen.queryByRole("heading", { level: 1, name: "QR Visiting Card" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Edit" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.getByRole("tab", { name: "Preview" })).toHaveAttribute(
+      "aria-selected",
+      "false",
+    );
+
+    rerender(
+      <ThemeProvider>
+        <WorkspaceShell
+          headingAs="h1"
+          editorSlot={<div>Editor content</div>}
+          previewSlot={<div>Preview content</div>}
+        />
+      </ThemeProvider>,
+    );
+    expect(
+      screen.getByRole("heading", { level: 1, name: "QR Visiting Card" }),
+    ).toBeInTheDocument();
+  });
+
+  it("switches tabs with arrow keys and renders the skip link, library slot, and footer", async () => {
+    const user = userEvent.setup();
+    render(
+      <ThemeProvider>
+        <WorkspaceShell
+          editorSlot={<div>Editor content</div>}
+          previewSlot={<div>Preview content</div>}
+          librarySlot={<span>My cards</span>}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByText("My cards")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Skip to main content" }),
+    ).toHaveAttribute("href", "#main-content");
+    expect(
+      screen.getByText(
+        "Runs in your browser with zero external requests after page load. Your details stay on this device.",
+      ),
+    ).toBeInTheDocument();
+
+    const editTab = screen.getByRole("tab", { name: "Edit" });
+    editTab.focus();
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("tab", { name: "Preview" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(editTab).toHaveAttribute("aria-selected", "false");
+  });
+});
+
+describe("SkipLink and BrandMark", () => {
+  it("puts the skip link first in tab order and targets the main landmark", async () => {
+    const user = userEvent.setup();
+    render(<SkipLink />);
+
+    await user.tab();
+    const skipLink = screen.getByRole("link", {
+      name: "Skip to main content",
+    });
+    expect(skipLink).toHaveFocus();
+    expect(skipLink).toHaveAttribute("href", "#main-content");
+  });
+
+  it("renders the brand mark as a decorative inline svg", () => {
+    const { container } = render(<BrandMark />);
+    const svg = container.querySelector("svg");
+    expect(svg).toBeInTheDocument();
+    expect(svg).toHaveAttribute("aria-hidden", "true");
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  });
 });
 
 describe("AppHeader and AppFooter", () => {
@@ -105,6 +199,34 @@ describe("AppHeader and AppFooter", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "QR Visiting Card" }),
     ).toBeInTheDocument();
+  });
+
+  it("links the brand home and renders the library slot and theme toggle", () => {
+    render(
+      <ThemeProvider>
+        <AppHeader librarySlot={<span>My cards</span>} />
+      </ThemeProvider>,
+    );
+
+    expect(
+      screen.getByRole("link", { name: "QR Visiting Card" }),
+    ).toHaveAttribute("href", "/");
+    expect(screen.getByText("My cards")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Color theme" }),
+    ).toBeInTheDocument();
+  });
+
+  it("renders the privacy promise copy in the footer", () => {
+    render(<AppFooter />);
+    expect(
+      screen.getByText(
+        "Runs in your browser with zero external requests after page load. Your details stay on this device.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Privacy" }),
+    ).not.toBeInTheDocument();
   });
 });
 

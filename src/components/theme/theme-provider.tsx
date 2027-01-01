@@ -37,12 +37,18 @@ function getSystemDarkSnapshot(): boolean {
   return getMediaQuery()?.matches ?? false;
 }
 
-function getServerPreferenceSnapshot(): ThemePreference {
-  return "system";
+interface ThemeSnapshot {
+  preference: ThemePreference;
+  systemPrefersDark: boolean;
 }
 
-function getServerSystemDarkSnapshot(): boolean {
-  return false;
+const SERVER_THEME_SNAPSHOT: ThemeSnapshot = {
+  preference: "system",
+  systemPrefersDark: false,
+};
+
+function getServerThemeSnapshot(): ThemeSnapshot {
+  return SERVER_THEME_SNAPSHOT;
 }
 
 export function applyThemeToDocument(resolved: ResolvedTheme) {
@@ -94,6 +100,23 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const snapshotRef = useRef<ThemeSnapshot>(SERVER_THEME_SNAPSHOT);
+
+  const getThemeSnapshot = useCallback((): ThemeSnapshot => {
+    const preference = getPreferenceSnapshot();
+    const systemPrefersDark = getSystemDarkSnapshot();
+    const current = snapshotRef.current;
+    if (
+      current.preference === preference &&
+      current.systemPrefersDark === systemPrefersDark
+    ) {
+      return current;
+    }
+    const next = { preference, systemPrefersDark };
+    snapshotRef.current = next;
+    return next;
+  }, [getPreferenceSnapshot]);
+
   const subscribe = useCallback((onStoreChange: () => void) => {
     listenersRef.current.add(onStoreChange);
     const media = getMediaQuery();
@@ -127,15 +150,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const preference = useSyncExternalStore(
+  const { preference, systemPrefersDark } = useSyncExternalStore(
     subscribe,
-    getPreferenceSnapshot,
-    getServerPreferenceSnapshot,
-  );
-  const systemPrefersDark = useSyncExternalStore(
-    subscribe,
-    getSystemDarkSnapshot,
-    getServerSystemDarkSnapshot,
+    getThemeSnapshot,
+    getServerThemeSnapshot,
   );
   const resolvedTheme = resolveTheme(preference, systemPrefersDark);
 

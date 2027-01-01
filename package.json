@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test",
+    "test:e2e": "playwright test --config playwright.base-path.config.ts && playwright test",
+    "test:e2e:base-path": "playwright test --config playwright.base-path.config.ts",
     "prepare": "lefthook install"
   },
   "dependencies": {

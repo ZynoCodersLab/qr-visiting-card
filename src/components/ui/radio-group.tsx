@@ -3,6 +3,7 @@
 import { createContext, forwardRef, useContext } from "react";
 import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 import { cn } from "@/lib/cn";
+import { useFieldContext } from "@/components/ui/field";
 
 export type RadioGroupVariant = "default" | "segmented";
 
@@ -37,8 +38,23 @@ export const RadioGroup = forwardRef<
 export const RadioGroupItem = forwardRef<
   React.ComponentRef<typeof RadioGroupPrimitive.Item>,
   React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Item>
->(function RadioGroupItem({ className, children, ...props }, ref) {
+>(function RadioGroupItem(
+  {
+    className,
+    children,
+    "aria-describedby": describedBy,
+    "aria-invalid": ariaInvalid,
+    "aria-required": ariaRequired,
+    ...props
+  },
+  ref,
+) {
   const variant = useContext(RadioVariantContext);
+  const field = useFieldContext();
+  const mergedDescribedBy =
+    [describedBy, field?.describedBy].filter(Boolean).join(" ") || undefined;
+  const isInvalid = ariaInvalid ?? (field?.invalid || undefined);
+  const isRequired = ariaRequired ?? (field?.required || undefined);
 
   if (variant === "segmented") {
     return (
@@ -48,6 +64,9 @@ export const RadioGroupItem = forwardRef<
           "inline-flex h-[var(--control-height)] items-center justify-center gap-2 rounded-[calc(var(--radius-control)-0.25rem)] px-3 text-label font-medium text-ink-muted transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-surface data-[state=checked]:text-ink data-[state=checked]:shadow-card",
           className,
         )}
+        aria-invalid={isInvalid}
+        aria-describedby={mergedDescribedBy}
+        aria-required={isRequired}
         {...props}
       >
         {children}
@@ -62,6 +81,9 @@ export const RadioGroupItem = forwardRef<
         "inline-flex size-5 shrink-0 items-center justify-center rounded-pill border border-border-control bg-surface transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-accent",
         className,
       )}
+      aria-invalid={isInvalid}
+      aria-describedby={mergedDescribedBy}
+      aria-required={isRequired}
       {...props}
     >
       <RadioGroupPrimitive.Indicator className="block size-2.5 rounded-pill bg-accent" />

@@ -34,7 +34,6 @@ test("home page renders with no external requests", async ({ page }) => {
     if (new URL(response.url()).pathname.endsWith(".woff2")) {
       const contentType = (await response.allHeaders())["content-type"] ?? "";
       fontTypes.push(contentType);
-      expect(contentType).toContain("font/woff2");
     }
   });
 
@@ -82,7 +81,10 @@ test("home page renders with no external requests", async ({ page }) => {
   expect(fontState.monoRegularLoaded).toBe(true);
   expect(fontState.monoMediumLoaded).toBe(true);
   expect(fontState.bodyFont.toLowerCase()).toContain("inter");
-  expect(new Set(fontTypes).size).toBeGreaterThan(0);
+  await expect.poll(() => fontTypes.length).toBeGreaterThan(0);
+  for (const contentType of fontTypes) {
+    expect(contentType).toContain("font/woff2");
+  }
 });
 
 test("applies stored dark theme before paint and persists changes", async ({
@@ -435,14 +437,28 @@ test("renders the 404 page with shared chrome", async ({ page }) => {
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "Color theme" })).toBeVisible();
 
-  health.browserErrors.length = 0;
-  health.badResponses.length = 0;
+  const documentNotFoundError =
+    "Failed to load resource: the server responded with a status of 404 (Not Found)";
+  expect(health.browserErrors).toEqual([documentNotFoundError]);
+  expect(health.badResponses).toHaveLength(1);
+  expect(health.badResponses[0]).toMatch(/^404 .*\/does-not-exist\/$/);
+
   await page.getByRole("link", { name: "Go to the home page" }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(
     page.getByRole("heading", { level: 1, name: "QR Visiting Card" }),
   ).toBeVisible();
 
-  expect(health.browserErrors).toEqual([]);
-  expect(health.badResponses).toEqual([]);
+  expect(health.browserErrors).toEqual([documentNotFoundError]);
+  expect(health.badResponses).toHaveLength(1);
+  expect(health.badResponses[0]).toMatch(/^404 .*\/does-not-exist\/$/);
+});
+
+test("returns 400 for malformed percent escapes and keeps serving", async ({
+  request,
+}) => {
+  const malformed = await request.get("/%E0%A4%A");
+  expect(malformed.status()).toBe(400);
+  const home = await request.get("/");
+  expect(home.status()).toBe(200);
 });

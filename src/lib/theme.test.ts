@@ -1,5 +1,12 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
+import {
+  CARD_KEY_PREFIX,
+  LIBRARY_INDEX_KEY,
+  STORAGE_KEY_PREFIX,
+} from "@/lib/schema";
 import {
   parseThemePreference,
   resolveTheme,
@@ -23,8 +30,10 @@ function runBootScript(options: {
   systemDark: boolean;
   throwOnRead?: boolean;
   existingMetas?: number;
+  initialDark?: boolean;
+  noMatchMedia?: boolean;
 }) {
-  const classes = new Set<string>();
+  const classes = new Set<string>(options.initialDark ? ["dark"] : []);
   const metas = Array.from({ length: options.existingMetas ?? 1 }, createMeta);
   const document = {
     documentElement: {
@@ -55,12 +64,13 @@ function runBootScript(options: {
       return options.stored;
     },
   };
+  const windowObject = options.noMatchMedia
+    ? {}
+    : { matchMedia: () => ({ matches: options.systemDark }) };
   runInNewContext(THEME_INIT_SCRIPT, {
     localStorage,
     document,
-    window: {
-      matchMedia: () => ({ matches: options.systemDark }),
-    },
+    window: windowObject,
   });
   return {
     dark: classes.has("dark"),
@@ -149,5 +159,83 @@ describe("theme helpers", () => {
       runBootScript({ stored: "light", systemDark: true, existingMetas: 0 })
         .metaColors,
     ).toEqual(["#F8FAFC"]);
+  });
+
+  it("rejects empty, uppercase, and padded preference strings", () => {
+    expect(parseThemePreference("")).toBe("system");
+    expect(parseThemePreference("DARK")).toBe("system");
+    expect(parseThemePreference(" dark ")).toBe("system");
+    expect(parseThemePreference("light ")).toBe("system");
+  });
+
+  it("keeps the theme key separate from card library keys", () => {
+    expect(THEME_STORAGE_KEY.startsWith(STORAGE_KEY_PREFIX)).toBe(true);
+    expect(THEME_STORAGE_KEY).not.toBe(LIBRARY_INDEX_KEY);
+    expect(THEME_STORAGE_KEY.startsWith(CARD_KEY_PREFIX)).toBe(false);
+  });
+
+  it("removes an existing dark class when the boot script resolves light", () => {
+    expect(
+      runBootScript({
+        stored: "light",
+        systemDark: true,
+        initialDark: true,
+      }),
+    ).toEqual({
+      dark: false,
+      colorScheme: "light",
+      metaColor: "#F8FAFC",
+      metaColors: ["#F8FAFC"],
+    });
+  });
+
+  it("treats a stored system preference as the device preference in the boot script", () => {
+    expect(runBootScript({ stored: "system", systemDark: true }).dark).toBe(
+      true,
+    );
+    expect(runBootScript({ stored: "system", systemDark: false }).dark).toBe(
+      false,
+    );
+  });
+
+  it("ignores a malformed stored value without throwing and uses the device preference", () => {
+    expect(runBootScript({ stored: "sepia", systemDark: false })).toEqual({
+      dark: false,
+      colorScheme: "light",
+      metaColor: "#F8FAFC",
+      metaColors: ["#F8FAFC"],
+    });
+    expect(runBootScript({ stored: "sepia", systemDark: true }).dark).toBe(
+      true,
+    );
+  });
+
+  it("falls back to light when matchMedia is unavailable", () => {
+    expect(
+      runBootScript({
+        stored: null,
+        systemDark: false,
+        noMatchMedia: true,
+      }),
+    ).toEqual({
+      dark: false,
+      colorScheme: "light",
+      metaColor: "#F8FAFC",
+      metaColors: ["#F8FAFC"],
+    });
+    expect(
+      runBootScript({
+        stored: "dark",
+        systemDark: false,
+        noMatchMedia: true,
+      }).dark,
+    ).toBe(true);
+  });
+
+  it("matches the SHA-256 hash documented in design.md for strict CSP hosts", () => {
+    const documented = readFileSync("design.md", "utf8");
+    const hash = createHash("sha256").update(THEME_INIT_SCRIPT).digest("hex");
+    expect(THEME_INIT_SCRIPT).toHaveLength(602);
+    expect(documented).toContain(hash);
   });
 });

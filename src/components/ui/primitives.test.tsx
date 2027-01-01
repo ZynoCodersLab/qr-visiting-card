@@ -80,6 +80,30 @@ describe("Button", () => {
     expect(link).not.toHaveAttribute("type");
     expect(link).toHaveClass("border-border-control");
   });
+
+  it.each([
+    ["accent", ["bg-accent", "text-accent-ink"]],
+    ["ghost", ["text-ink-muted", "hover:bg-surface-elevated"]],
+    ["danger", ["bg-danger", "hover:bg-danger-hover"]],
+  ] as const)("applies the %s variant classes", (variant, expectedClasses) => {
+    render(<Button variant={variant}>Action</Button>);
+    const button = screen.getByRole("button", { name: "Action" });
+    for (const className of expectedClasses) {
+      expect(button).toHaveClass(className);
+    }
+  });
+
+  it.each([
+    ["md", ["h-[var(--control-height)]", "px-4", "text-label"]],
+    ["lg", ["h-[calc(var(--control-height)+0.25rem)]", "px-5", "text-body"]],
+    ["icon", ["size-[var(--control-height)]", "shrink-0"]],
+  ] as const)("applies the %s size classes", (size, expectedClasses) => {
+    render(<Button size={size}>Action</Button>);
+    const button = screen.getByRole("button", { name: "Action" });
+    for (const className of expectedClasses) {
+      expect(button).toHaveClass(className);
+    }
+  });
 });
 
 describe("Field, Input, and Textarea", () => {
@@ -119,6 +143,80 @@ describe("Field, Input, and Textarea", () => {
     const textarea = screen.getByLabelText("Note");
     expect(textarea).toHaveClass("border-border-invalid", "min-h-[96px]");
   });
+
+  it("wires Textarea inside Field to description, error, and required state", () => {
+    render(
+      <Field
+        label="Notes"
+        htmlFor="notes"
+        description="Optional details"
+        error="Too long"
+        required
+      >
+        <Textarea id="notes" />
+      </Field>,
+    );
+
+    const textarea = screen.getByLabelText(/Notes/);
+    expect(textarea).toBeRequired();
+    expect(textarea).toHaveAttribute("aria-invalid", "true");
+    const describedBy = textarea.getAttribute("aria-describedby") ?? "";
+    expect(describedBy).toContain("description");
+    expect(describedBy).toContain(screen.getByRole("alert").id);
+  });
+
+  it("wires Switch, Slider, and RadioGroupItem inside Field", () => {
+    render(
+      <>
+        <Field
+          label="Include bleed"
+          htmlFor="bleed"
+          description="Adds bleed space"
+          error="Bleed is invalid"
+        >
+          <Switch id="bleed" aria-label="Include bleed" />
+        </Field>
+        <Field
+          label="Corner radius"
+          htmlFor="radius"
+          description="Rounds card corners"
+          error="Radius is invalid"
+        >
+          <Slider id="radius" aria-label="Corner radius" defaultValue={[8]} />
+        </Field>
+        <Field
+          label="vCard version"
+          htmlFor="v30"
+          description="Choose a format"
+          error="Version is invalid"
+          required
+        >
+          <RadioGroup aria-label="vCard version">
+            <RadioGroupItem id="v30" value="3.0" aria-label="vCard 3.0" />
+          </RadioGroup>
+        </Field>
+      </>,
+    );
+
+    const expectWiring = (control: HTMLElement, errorText: string) => {
+      expect(control).toHaveAttribute("aria-invalid", "true");
+      const describedBy = control.getAttribute("aria-describedby") ?? "";
+      expect(describedBy).toContain("description");
+      expect(describedBy).toContain(screen.getByText(errorText).id);
+    };
+
+    expectWiring(
+      screen.getByRole("switch", { name: "Include bleed" }),
+      "Bleed is invalid",
+    );
+    const slider = screen.getByRole("slider", { name: "Corner radius" });
+    expectWiring(slider, "Radius is invalid");
+    expect(slider).toHaveAttribute("id", "radius");
+    expect(screen.getByLabelText("Corner radius")).toBe(slider);
+    const radio = screen.getByRole("radio", { name: "vCard 3.0" });
+    expectWiring(radio, "Version is invalid");
+    expect(radio).toHaveAttribute("aria-required", "true");
+  });
 });
 
 describe("Switch", () => {
@@ -130,6 +228,17 @@ describe("Switch", () => {
     expect(control).toHaveAttribute("aria-checked", "true");
     expect(control.parentElement).toHaveClass("min-h-11");
     expect(container.querySelector(".h-6.w-11")).toBeInTheDocument();
+  });
+
+  it("merges caller className onto the switch root and leaves the wrapper fixed", () => {
+    const { container } = render(
+      <Switch aria-label="Include bleed" className="ml-2" />,
+    );
+    const control = screen.getByRole("switch", { name: "Include bleed" });
+    expect(control).toHaveClass("ml-2");
+    const wrapper = container.firstElementChild;
+    expect(wrapper).toHaveClass("inline-flex", "min-h-11", "items-center");
+    expect(wrapper).not.toHaveClass("ml-2");
   });
 });
 
@@ -162,6 +271,32 @@ describe("Tabs", () => {
     });
     expect(screen.getByText("Preview panel")).toBeInTheDocument();
     expect(screen.getByText("Editor panel")).toBeInTheDocument();
+  });
+
+  it("renders the underline variant with accent active border", () => {
+    render(
+      <Tabs defaultValue="edit">
+        <TabsList variant="underline" aria-label="Editor sections">
+          <TabsTrigger value="edit">Edit</TabsTrigger>
+          <TabsTrigger value="preview">Preview</TabsTrigger>
+        </TabsList>
+        <TabsContent value="edit">Editor panel</TabsContent>
+      </Tabs>,
+    );
+
+    expect(screen.getByRole("tablist")).toHaveClass(
+      "border-b",
+      "border-border",
+    );
+    const edit = screen.getByRole("tab", { name: "Edit" });
+    expect(edit).toHaveClass(
+      "-mb-px",
+      "rounded-none",
+      "border-b-2",
+      "border-transparent",
+    );
+    expect(edit.className).toContain("data-[state=active]:border-accent");
+    expect(edit.className).toContain("data-[state=active]:text-accent");
   });
 });
 
@@ -221,6 +356,14 @@ describe("Slider", () => {
     fireEvent.keyDown(slider, { key: "End" });
     expect(slider).toHaveAttribute("aria-valuenow", "24");
   });
+
+  it("falls back to aria-label when thumbLabel is omitted", () => {
+    render(<Slider aria-label="Card width" defaultValue={[10]} />);
+    expect(screen.getByRole("slider", { name: "Card width" })).toHaveAttribute(
+      "aria-valuenow",
+      "10",
+    );
+  });
 });
 
 describe("Dialog", () => {
@@ -262,6 +405,30 @@ describe("Dialog", () => {
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
+  });
+
+  it.each([
+    ["md", "max-w-md"],
+    ["lg", "max-w-lg"],
+  ] as const)("applies the %s dialog width", async (size, expectedClass) => {
+    render(
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button>Open {size} dialog</Button>
+        </DialogTrigger>
+        <DialogContent size={size}>
+          <DialogHeader>
+            <DialogTitle>Dialog title</DialogTitle>
+            <DialogDescription>Dialog description.</DialogDescription>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: `Open ${size} dialog` }),
+    );
+    expect(await screen.findByRole("dialog")).toHaveClass(expectedClass);
   });
 });
 
@@ -407,6 +574,18 @@ describe("Badge, Card, Separator", () => {
     expect(draft).toHaveClass("rounded-pill", "text-badge");
     expect(draft).toHaveClass("bg-surface-elevated");
     expect(screen.getByText("Active")).toHaveClass("bg-accent-subtle");
+  });
+
+  it.each([
+    ["warning", ["bg-warning-bg", "text-warning-ink"]],
+    ["danger", ["bg-danger-bg", "text-danger-ink"]],
+    ["success", ["bg-success-bg", "text-success-ink"]],
+  ] as const)("renders the %s badge variant", (variant, expectedClasses) => {
+    render(<Badge variant={variant}>Status</Badge>);
+    const badge = screen.getByText("Status");
+    for (const className of expectedClasses) {
+      expect(badge).toHaveClass(className);
+    }
   });
 
   it("renders card sections and supports compact padding", () => {

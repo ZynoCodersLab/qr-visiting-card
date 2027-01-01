@@ -32,7 +32,7 @@ export default function Home() {
               US 3.5 x 2 in (88.9 x 50.8 mm)
             </span>
           </figcaption>
-          <div className="flex aspect-1.75/1 w-full max-w-140 items-center justify-center rounded-xl border border-card-ring bg-surface shadow-preview">
+          <div className="flex aspect-1.75/1 w-full max-w-140 items-center justify-center rounded-card border border-card-ring bg-surface shadow-preview">
             <BrandMark className="size-10 text-ink-subtle" />
           </div>
         </figure>

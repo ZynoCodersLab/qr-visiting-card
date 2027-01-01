@@ -74,6 +74,10 @@ export interface DialogContentProps extends React.ComponentPropsWithoutRef<
   size?: keyof typeof sizes;
 }
 
+/**
+ * Dialog surface that owns the top-right close button (`aria-label="Close"`).
+ * Do not render a second control named "Close" inside the dialog.
+ */
 export const DialogContent = forwardRef<
   React.ComponentRef<typeof DialogPrimitive.Content>,
   DialogContentProps

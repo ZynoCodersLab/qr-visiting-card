@@ -16,7 +16,7 @@ export function WorkspaceShell({
   editorSlot,
   previewSlot,
   exportBarSlot,
-  headingAs = "h1",
+  headingAs = "span",
   librarySlot,
   privacyHref,
 }: WorkspaceShellProps) {
