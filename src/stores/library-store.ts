@@ -64,6 +64,22 @@ const QUOTA_WARNING: StorageWarning = {
   message: "Browser storage is full. Earlier saved data was kept.",
 };
 
+const HYDRATE_FAILED_WARNING: StorageWarning = {
+  code: "storage-unavailable",
+  message:
+    "Saved data could not be loaded. Your edits stay on screen so you can download a PNG.",
+};
+
+function hydrateFailureWarnings(
+  errorCode: LibraryError,
+  incoming: StorageWarning[],
+): StorageWarning[] {
+  if (errorCode === "future_schema_version" || incoming.length > 0) {
+    return incoming;
+  }
+  return [HYDRATE_FAILED_WARNING];
+}
+
 function mergeWarnings(
   existing: StorageWarning[],
   incoming: StorageWarning[],
@@ -318,7 +334,9 @@ export function createLibraryStore(deps: CreateLibraryStoreDeps = {}) {
           }
           const incoming = result.warnings;
           const state = get();
-          applyWarningsAndDismissals(incoming);
+          applyWarningsAndDismissals(
+            hydrateFailureWarnings(result.error.code, incoming),
+          );
           const unavailable = isStorageUnavailable(incoming, result.error.code);
           const future = result.error.code === "future_schema_version";
           set({
@@ -423,7 +441,6 @@ export function createLibraryStore(deps: CreateLibraryStoreDeps = {}) {
         pendingSave = null;
         set({
           mutationEpoch: nextEpoch,
-          externalChangePending: false,
           storeNotice: null,
           exportError: null,
         });
@@ -439,7 +456,9 @@ export function createLibraryStore(deps: CreateLibraryStoreDeps = {}) {
           return result.data.activeCard;
         }
         const incoming = result.warnings;
-        applyWarningsAndDismissals(incoming);
+        applyWarningsAndDismissals(
+          hydrateFailureWarnings(result.error.code, incoming),
+        );
         const unavailable = isStorageUnavailable(incoming, result.error.code);
         const future = result.error.code === "future_schema_version";
         set({

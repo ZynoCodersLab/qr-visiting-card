@@ -427,6 +427,35 @@ describe("createLibraryStore", () => {
     expect(store.getState().activeCard?.fullName).toBe("Ada Lovelace");
   });
 
+  // covers: AC-11
+  it("keeps the external change banner when a newer edit supersedes reloadExternal", async () => {
+    const fake = makeStorage();
+    const store = createLibraryStore({ storage: () => fake.storage });
+    const unsubscribe = store.getState().subscribeExternal();
+    await store.getState().hydrate();
+    fake.emit({ key: `${CARD_KEY_PREFIX}${CARD_ID}`, kind: "card" });
+    expect(store.getState().externalChangePending).toBe(true);
+
+    let resolveHydrate:
+      ((value: Result<HydratedLibrary, LibraryError>) => void) | undefined;
+    fake.hydrate.mockImplementationOnce(
+      () =>
+        new Promise<Result<HydratedLibrary, LibraryError>>((resolve) => {
+          resolveHydrate = resolve;
+        }),
+    );
+
+    const reload = store.getState().reloadExternal();
+    expect(store.getState().externalChangePending).toBe(true);
+    store.getState().scheduleSave({ fullName: "Newer edit" });
+    store.getState().cancelPendingSave();
+    resolveHydrate?.(ok(makeHydrated(makeCard({ fullName: "Stale reload" }))));
+
+    expect(await reload).toBeNull();
+    expect(store.getState().externalChangePending).toBe(true);
+    unsubscribe();
+  });
+
   // covers: AC-9
   it("hydrates into memory fallback when storage reports it is unavailable", async () => {
     const fake = makeStorage();
@@ -475,6 +504,11 @@ describe("createLibraryStore", () => {
     expect(store.getState().saveStatus).toBe("unsaved");
     expect(store.getState().readOnly).toBe(false);
     expect(store.getState().readOnlyReason).toBeNull();
+    expect(store.getState().warnings).toContainEqual({
+      code: "storage-unavailable",
+      message:
+        "Saved data could not be loaded. Your edits stay on screen so you can download a PNG.",
+    });
   });
 
   // covers: AC-9
@@ -612,6 +646,20 @@ describe("createLibraryStore", () => {
     expect(store.getState().saveStatus).toBe("memory");
     expect(store.getState().hasHydrated).toBe(true);
     expect(store.getState().warnings).toContainEqual(unavailableWarning);
+
+    fake.emit({ key: `${CARD_KEY_PREFIX}${CARD_ID}`, kind: "card" });
+    fake.hydrate.mockResolvedValueOnce(
+      err("corrupt_entry", "Some stored data could not be read."),
+    );
+    await store.getState().reloadExternal();
+
+    expect(store.getState().externalChangePending).toBe(false);
+    expect(store.getState().saveStatus).toBe("unsaved");
+    expect(store.getState().warnings).toContainEqual({
+      code: "storage-unavailable",
+      message:
+        "Saved data could not be loaded. Your edits stay on screen so you can download a PNG.",
+    });
     unsubscribe();
   });
 
