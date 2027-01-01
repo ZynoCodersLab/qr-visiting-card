@@ -9,20 +9,20 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 
 ## At a glance
 
-| #   | Feature                                 | Phase      | Status      |
-| --- | --------------------------------------- | ---------- | ----------- |
-| 1   | Stack & architecture                    | Foundation | done        |
-| 2   | Coding standards & tooling              | Foundation | done        |
-| 3   | Data model & local storage contract     | Foundation | done        |
-| 4   | Design system & UI foundation           | Foundation | in-progress |
-| 5   | Core card generator loop                | Slice 1    | planned     |
-| 6   | Card templates & branding controls      | Slice 2    | planned     |
-| 7   | Print geometry & PDF export             | Slice 3    | planned     |
-| 8   | Vector SVG export                       | Slice 3    | planned     |
-| 9   | Saved cards library                     | Slice 4    | planned     |
-| 10  | JSON backup & restore                   | Slice 4    | planned     |
-| 11  | Privacy page                            | Slice 5    | planned     |
-| 12  | SEO, performance & accessibility polish | Slice 5    | planned     |
+| #   | Feature                                 | Phase      | Status  |
+| --- | --------------------------------------- | ---------- | ------- |
+| 1   | Stack & architecture                    | Foundation | done    |
+| 2   | Coding standards & tooling              | Foundation | done    |
+| 3   | Data model & local storage contract     | Foundation | done    |
+| 4   | Design system & UI foundation           | Foundation | done    |
+| 5   | Core card generator loop                | Slice 1    | planned |
+| 6   | Card templates & branding controls      | Slice 2    | planned |
+| 7   | Print geometry & PDF export             | Slice 3    | planned |
+| 8   | Vector SVG export                       | Slice 3    | planned |
+| 9   | Saved cards library                     | Slice 4    | planned |
+| 10  | JSON backup & restore                   | Slice 4    | planned |
+| 11  | Privacy page                            | Slice 5    | planned |
+| 12  | SEO, performance & accessibility polish | Slice 5    | planned |
 
 ## Foundations
 
@@ -60,7 +60,7 @@ Define the core card record, multi card library structure, schema version, local
 - [x] Review it (fresh model): `/check review data model & local storage contract`
 - [x] Document it: `/document data model & local storage contract`
 
-### 4. Design system & UI foundation · in-progress
+### 4. Design system & UI foundation · done
 
 spec [0003](../specs/0003-design-system-ui-foundation/index.md)
 Set the visual language, color tokens, typography, spacing, responsive split workspace layout (editor and live preview), accessible base controls, and shared card preset visual rules.
@@ -76,7 +76,7 @@ Set the visual language, color tokens, typography, spacing, responsive split wor
 - [x] Verify it: `/check verify design system & UI foundation`
 - [x] Test it: `/test design system & UI foundation`
 - [x] Review it (fresh model): `/check review design system & UI foundation`
-- [ ] Document it: `/document design system & UI foundation`
+- [x] Document it: `/document design system & UI foundation`
 
 ## Slice 1: Core card generator loop
 
