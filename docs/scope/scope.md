@@ -9,20 +9,20 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 
 ## At a glance
 
-| #   | Feature                                 | Phase      | Status      |
-| --- | --------------------------------------- | ---------- | ----------- |
-| 1   | Stack & architecture                    | Foundation | done        |
-| 2   | Coding standards & tooling              | Foundation | done        |
-| 3   | Data model & local storage contract     | Foundation | in-progress |
-| 4   | Design system & UI foundation           | Foundation | planned     |
-| 5   | Core card generator loop                | Slice 1    | planned     |
-| 6   | Card templates & branding controls      | Slice 2    | planned     |
-| 7   | Print geometry & PDF export             | Slice 3    | planned     |
-| 8   | Vector SVG export                       | Slice 3    | planned     |
-| 9   | Saved cards library                     | Slice 4    | planned     |
-| 10  | JSON backup & restore                   | Slice 4    | planned     |
-| 11  | Privacy page                            | Slice 5    | planned     |
-| 12  | SEO, performance & accessibility polish | Slice 5    | planned     |
+| #   | Feature                                 | Phase      | Status  |
+| --- | --------------------------------------- | ---------- | ------- |
+| 1   | Stack & architecture                    | Foundation | done    |
+| 2   | Coding standards & tooling              | Foundation | done    |
+| 3   | Data model & local storage contract     | Foundation | done    |
+| 4   | Design system & UI foundation           | Foundation | planned |
+| 5   | Core card generator loop                | Slice 1    | planned |
+| 6   | Card templates & branding controls      | Slice 2    | planned |
+| 7   | Print geometry & PDF export             | Slice 3    | planned |
+| 8   | Vector SVG export                       | Slice 3    | planned |
+| 9   | Saved cards library                     | Slice 4    | planned |
+| 10  | JSON backup & restore                   | Slice 4    | planned |
+| 11  | Privacy page                            | Slice 5    | planned |
+| 12  | SEO, performance & accessibility polish | Slice 5    | planned |
 
 ## Foundations
 
@@ -43,7 +43,7 @@ Capture project conventions and tooling choices from the real scaffolded reposit
 
 - [x] Capture conventions and tooling choices: `/audit`
 
-### 3. Data model & local storage contract · in-progress
+### 3. Data model & local storage contract · done
 
 spec [0002](../specs/0002-data-model-storage-contract/index.md) · code in src/lib/
 Define the core card record, multi card library structure, schema version, local browser storage limits for embedded logos, and versioned JSON backup envelope so later slices never need a breaking migration.
