@@ -1,6 +1,35 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import { ThemeProvider } from "@/components/theme/theme-provider";
 import { getAbsoluteUrl, getSiteUrl } from "@/lib/site-config";
+import { THEME_INIT_SCRIPT, THEME_META_COLOR } from "@/lib/theme";
 import "./globals.css";
+
+const inter = localFont({
+  src: "./fonts/InterVariable-latin-ext.woff2",
+  weight: "100 900",
+  style: "normal",
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const jetbrainsMono = localFont({
+  src: [
+    {
+      path: "./fonts/JetBrainsMono-Regular-latin-ext.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "./fonts/JetBrainsMono-Medium-latin-ext.woff2",
+      weight: "500",
+      style: "normal",
+    },
+  ],
+  variable: "--font-jetbrains-mono",
+  display: "swap",
+  adjustFontFallback: false,
+});
 
 const siteName = "QR Visiting Card";
 const description =
@@ -53,11 +82,27 @@ export const metadata: Metadata = {
     : {}),
 };
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: THEME_META_COLOR.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_META_COLOR.dark },
+  ],
+  viewportFit: "cover",
+  colorScheme: "light dark",
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-white text-slate-900 antialiased">
-        {children}
+    <html
+      lang="en"
+      className={`${inter.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-screen bg-canvas font-sans text-body text-ink antialiased">
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

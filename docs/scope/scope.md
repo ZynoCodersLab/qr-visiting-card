@@ -14,7 +14,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 1   | Stack & architecture                    | Foundation | done    |
 | 2   | Coding standards & tooling              | Foundation | done    |
 | 3   | Data model & local storage contract     | Foundation | done    |
-| 4   | Design system & UI foundation           | Foundation | planned |
+| 4   | Design system & UI foundation           | Foundation | done    |
 | 5   | Core card generator loop                | Slice 1    | planned |
 | 6   | Card templates & branding controls      | Slice 2    | planned |
 | 7   | Print geometry & PDF export             | Slice 3    | planned |
@@ -60,12 +60,23 @@ Define the core card record, multi card library structure, schema version, local
 - [x] Review it (fresh model): `/check review data model & local storage contract`
 - [x] Document it: `/document data model & local storage contract`
 
-### 4. Design system & UI foundation · planned · needs a decision
+### 4. Design system & UI foundation · done
 
+spec [0003](../specs/0003-design-system-ui-foundation/index.md)
 Set the visual language, color tokens, typography, spacing, responsive split workspace layout (editor and live preview), accessible base controls, and shared card preset visual rules.
 **Done when:** `design.md` covers type, color, spacing, layout, and card preset rules, and base components support keyboard focus, responsive screens, and WCAG AA contrast.
 
-- [ ] Design it (spec): `/architect design system & UI foundation`
+- [x] Design it (spec): `/architect design system & UI foundation`
+- [x] Build it: `/develop design system & UI foundation`
+  - [x] Install UI packages and add pure `cn`, `theme`, and `templates` helpers with unit tests (AC-4, AC-5, AC-6)
+  - [x] Bundle self hosted fonts, `icon.svg`, `.woff2` MIME type, Tailwind v4 tokens, and theme bootstrap in `layout.tsx` (AC-2, AC-3, AC-4, AC-7, AC-10)
+  - [x] Add `jsdom` polyfills, `ThemeProvider`, `ThemeToggle`, and all 16 direct import `ui/` primitives with component tests (AC-4, AC-6, AC-10)
+  - [x] Build single mount `WorkspaceShell`, update `/` and `not-found.tsx`, and verify responsive, theme, reduced motion, and subpath checks on `out/` (AC-7, AC-8, AC-9, AC-10)
+  - [x] Write root `design.md` documenting tokens, contrast ratios, font sizes, theme script hash, components, and card presets (AC-1)
+- [x] Verify it: `/check verify design system & UI foundation`
+- [x] Test it: `/test design system & UI foundation`
+- [x] Review it (fresh model): `/check review design system & UI foundation`
+- [x] Document it: `/document design system & UI foundation`
 
 ## Slice 1: Core card generator loop
 
