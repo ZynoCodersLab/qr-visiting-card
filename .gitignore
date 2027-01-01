@@ -48,5 +48,6 @@ next-env.d.ts
 skills-lock.json
 AGENTS.md
 CLAUDE.md
-docs/
+docs/*
+!docs/scope/
 qr_code_visiting_card_generator_spec.md
