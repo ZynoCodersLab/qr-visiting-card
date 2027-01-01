@@ -21,7 +21,7 @@ export function ThemeToggle() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="secondary" size="icon" aria-label="Color theme">
-          <Icon aria-hidden="true" className="size-[18px]" />
+          <Icon aria-hidden="true" className="size-4.5" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent>

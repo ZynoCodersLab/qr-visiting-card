@@ -54,6 +54,13 @@ test("serves document, fonts, icon, and theme toggle under a base path", async (
   ).toBeVisible();
   await expect(page.getByRole("main")).toBeVisible();
   await expect(page.getByRole("button", { name: "Color theme" })).toBeVisible();
+  await expect(page.getByText("Saved locally")).toBeVisible();
+  await page.getByLabel(/Full name/).fill("Ada Lovelace");
+  await page.getByLabel(/Phone/).fill("+1 555 010 2000");
+  await expect(
+    page.getByRole("img", { name: "QR code preview" }).locator("canvas"),
+  ).toBeVisible();
+  await expect(page.getByText("Saved locally")).toBeVisible();
 
   await page.evaluate(async () => {
     await Promise.all([

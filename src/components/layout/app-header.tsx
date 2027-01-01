@@ -15,8 +15,8 @@ export function AppHeader({
 }: AppHeaderProps) {
   const Heading = headingAs;
   return (
-    <header className="sticky top-0 z-30 h-14 border-b border-border bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/85">
-      <div className="mx-auto flex h-full max-w-[1440px] items-center gap-3 px-4 lg:px-6">
+    <header className="sticky top-0 z-30 h-14 border-b border-border bg-surface/95 backdrop-blur supports-backdrop-filter:bg-surface/85">
+      <div className="mx-auto flex h-full max-w-360 items-center gap-3 px-4 lg:px-6">
         <Link
           href="/"
           prefetch={false}
@@ -33,7 +33,7 @@ export function AppHeader({
             <Link
               href={privacyHref}
               prefetch={false}
-              className="inline-flex h-[var(--control-height)] items-center rounded-control px-3 text-label font-medium text-ink-muted transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:bg-surface-elevated hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex h-(--control-height) items-center rounded-control px-3 text-label font-medium text-ink-muted transition-colors duration-(--duration-fast) ease-(--ease-standard) hover:bg-surface-elevated hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Privacy
             </Link>

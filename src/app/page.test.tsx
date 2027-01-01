@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import Home from "@/app/page";
 import { ThemeProvider } from "@/components/theme/theme-provider";
@@ -20,25 +20,54 @@ describe("Home", () => {
     expect(headings[0]).toHaveTextContent("QR Visiting Card");
   });
 
-  it("renders clean non interactive editor and preview placeholders", () => {
+  it("renders the core card generator form, preview, and actions", async () => {
     renderHome();
 
     expect(
-      screen.getByRole("heading", { level: 2, name: "Card editor" }),
+      screen.getByRole("heading", { level: 2, name: "Primary Contact" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(
-        "Contact details, presets, and branding controls will appear here in the next step.",
-      ),
+      screen.getByRole("heading", { level: 2, name: "Optional details" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Live card preview")).toBeInTheDocument();
     expect(
-      screen.getByText("US 3.5 x 2 in (88.9 x 50.8 mm)"),
+      screen.getByRole("heading", { level: 2, name: "Card format" }),
     ).toBeInTheDocument();
 
-    const main = screen.getByRole("main");
-    expect(within(main).queryByRole("textbox")).not.toBeInTheDocument();
-    expect(within(main).queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/Full name/)).toBeRequired();
+    expect(screen.getByLabelText(/Phone/)).toBeRequired();
+    expect(screen.getByLabelText(/Organization/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Job title/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Email/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Website/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Address/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Note/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("radiogroup", { name: "vCard version" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "vCard 3.0" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "vCard 4.0" })).not.toBeChecked();
+
+    expect(screen.getByText("Live card preview")).toBeInTheDocument();
+    expect(
+      screen.getAllByText("US 3.5 x 2 in (88.9 x 50.8 mm)").length,
+    ).toBeGreaterThan(0);
+    expect(screen.getByText("Minimal Light")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Enter your name and phone number to generate your QR card.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Download PNG" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Reset" })).toBeDisabled();
+    expect(
+      screen.queryByText(
+        "Contact details, presets, and branding controls will appear here in the next step.",
+      ),
+    ).not.toBeInTheDocument();
+
+    expect(await screen.findByText("Saved locally")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Download PNG" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Reset" })).toBeEnabled();
   });
 
   it("omits the privacy link and renders skip link, main, and footer", () => {

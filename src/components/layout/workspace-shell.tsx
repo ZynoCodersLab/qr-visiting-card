@@ -3,6 +3,8 @@ import { AppHeader } from "@/components/layout/app-header";
 import { SkipLink } from "@/components/layout/skip-link";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
+export type WorkspaceTab = "edit" | "preview";
+
 export interface WorkspaceShellProps {
   editorSlot: React.ReactNode;
   previewSlot: React.ReactNode;
@@ -10,6 +12,8 @@ export interface WorkspaceShellProps {
   headingAs?: "h1" | "span";
   librarySlot?: React.ReactNode;
   privacyHref?: string;
+  tab?: WorkspaceTab;
+  onTabChange?: (tab: WorkspaceTab) => void;
 }
 
 export function WorkspaceShell({
@@ -19,6 +23,8 @@ export function WorkspaceShell({
   headingAs = "span",
   librarySlot,
   privacyHref,
+  tab,
+  onTabChange,
 }: WorkspaceShellProps) {
   return (
     <div className="flex min-h-screen flex-col bg-canvas">
@@ -34,11 +40,12 @@ export function WorkspaceShell({
         className="flex flex-1 flex-col focus:outline-none"
       >
         <Tabs
-          defaultValue="edit"
+          {...(tab !== undefined ? { value: tab } : { defaultValue: "edit" })}
+          onValueChange={(value) => onTabChange?.(value as WorkspaceTab)}
           activationMode="automatic"
           className="flex flex-1 flex-col"
         >
-          <div className="mx-auto w-full max-w-[1440px] px-4 pt-4 lg:hidden">
+          <div className="mx-auto w-full max-w-360 px-4 pt-4 lg:hidden">
             <TabsList
               variant="segmented"
               aria-label="Workspace view"
@@ -48,7 +55,7 @@ export function WorkspaceShell({
               <TabsTrigger value="preview">Preview</TabsTrigger>
             </TabsList>
           </div>
-          <div className="mx-auto grid w-full max-w-[1440px] flex-1 gap-6 px-4 py-6 lg:grid-cols-[440px_minmax(0,1fr)] lg:items-start lg:px-6">
+          <div className="mx-auto grid w-full max-w-360 flex-1 gap-6 px-4 py-6 lg:grid-cols-[440px_minmax(0,1fr)] lg:items-start lg:px-6">
             <div className="contents min-w-0 lg:block">
               <TabsContent
                 value="edit"
@@ -58,14 +65,14 @@ export function WorkspaceShell({
                 {editorSlot}
               </TabsContent>
             </div>
-            <div className="contents lg:sticky lg:top-[80px] lg:block lg:self-start">
+            <div className="contents lg:sticky lg:top-20 lg:block lg:self-start">
               <TabsContent
                 value="preview"
                 forceMount
                 className="mt-0 data-[state=inactive]:hidden lg:data-[state=inactive]:block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                <div className="bg-dot-grid flex min-h-[320px] items-center justify-center rounded-card border border-border p-4 shadow-card lg:min-h-[calc(100dvh-128px)] lg:p-6">
-                  <div className="w-full max-w-[560px]">{previewSlot}</div>
+                <div className="bg-dot-grid flex min-h-80 items-center justify-center rounded-card border border-border p-4 shadow-card lg:min-h-[calc(100dvh-128px)] lg:p-6">
+                  <div className="w-full max-w-140">{previewSlot}</div>
                 </div>
               </TabsContent>
               {exportBarSlot ? (

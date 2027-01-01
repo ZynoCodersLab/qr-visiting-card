@@ -9,20 +9,20 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 
 ## At a glance
 
-| #   | Feature                                 | Phase      | Status  |
-| --- | --------------------------------------- | ---------- | ------- |
-| 1   | Stack & architecture                    | Foundation | done    |
-| 2   | Coding standards & tooling              | Foundation | done    |
-| 3   | Data model & local storage contract     | Foundation | done    |
-| 4   | Design system & UI foundation           | Foundation | done    |
-| 5   | Core card generator loop                | Slice 1    | planned |
-| 6   | Card templates & branding controls      | Slice 2    | planned |
-| 7   | Print geometry & PDF export             | Slice 3    | planned |
-| 8   | Vector SVG export                       | Slice 3    | planned |
-| 9   | Saved cards library                     | Slice 4    | planned |
-| 10  | JSON backup & restore                   | Slice 4    | planned |
-| 11  | Privacy page                            | Slice 5    | planned |
-| 12  | SEO, performance & accessibility polish | Slice 5    | planned |
+| #   | Feature                                 | Phase      | Status      |
+| --- | --------------------------------------- | ---------- | ----------- |
+| 1   | Stack & architecture                    | Foundation | done        |
+| 2   | Coding standards & tooling              | Foundation | done        |
+| 3   | Data model & local storage contract     | Foundation | done        |
+| 4   | Design system & UI foundation           | Foundation | done        |
+| 5   | Core card generator loop                | Slice 1    | in-progress |
+| 6   | Card templates & branding controls      | Slice 2    | planned     |
+| 7   | Print geometry & PDF export             | Slice 3    | planned     |
+| 8   | Vector SVG export                       | Slice 3    | planned     |
+| 9   | Saved cards library                     | Slice 4    | planned     |
+| 10  | JSON backup & restore                   | Slice 4    | planned     |
+| 11  | Privacy page                            | Slice 5    | planned     |
+| 12  | SEO, performance & accessibility polish | Slice 5    | planned     |
 
 ## Foundations
 
@@ -80,12 +80,23 @@ Set the visual language, color tokens, typography, spacing, responsive split wor
 
 ## Slice 1: Core card generator loop
 
-### 5. Core card generator loop · planned · needs a decision
+### 5. Core card generator loop · in-progress
 
+spec [0004](../specs/0004-core-card-generator-loop/index.md) · code in src/
 The first working thread end to end (and walking skeleton): enter contact details with vCard 3.0 default and a 4.0 toggle, validate inputs, view a live QR preview on the default minimal light preset at US size, auto save and reset locally, and export a 300 DPI single card PNG through a shared rendering module.
 **Done when:** a visitor can enter contact details, preview a scannable QR card, reload without losing the draft, reset cleanly, and download a 300 DPI PNG that opens native phone Contacts with name and phone populated.
 
-- [ ] Design it (spec): `/architect core card generator loop`
+- [x] Design it (spec): `/architect core card generator loop`
+- [x] Build it: `/develop core card generator loop`
+  - [x] Install form, store, QR, and test decoder packages and add pure `vcard`, `qr-layout`, and `filename` helpers with unit tests (AC-2, AC-3, AC-7, AC-12)
+  - [x] Add client only dynamic `qr-renderer` and offscreen 300 DPI `export-png` modules (AC-6, AC-7)
+  - [x] Wire `library-store`, controlled `WorkspaceShell` tabs, `ContactForm`, `CardPreview`, `ExportBar`, and `CardWorkspace` on `/` (AC-1, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9)
+  - [x] Add `Reset` confirmation dialog, `StorageNotices` banners, and cross tab change handling (AC-10, AC-11)
+  - [x] Add `jsdom` component tests and update `src/app/page.test.tsx` and `e2e/home.spec.ts` with `jsqr` PNG decode checks (AC-12)
+- [x] Verify it: `/check verify core card generator loop`
+- [x] Test it: `/test core card generator loop`
+- [x] Review it (fresh model): `/check review core card generator loop`
+- [ ] Document it: `/document core card generator loop`
 
 ## Slice 2: Styling, templates & safe branding
 

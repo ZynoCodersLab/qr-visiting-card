@@ -7,7 +7,7 @@ export interface AppFooterProps {
 export function AppFooter({ privacyHref }: AppFooterProps) {
   return (
     <footer className="border-t border-border">
-      <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-2 px-4 py-4 text-helper text-ink-muted sm:flex-row lg:px-6">
+      <div className="mx-auto flex max-w-360 flex-col items-center justify-between gap-2 px-4 py-4 text-helper text-ink-muted sm:flex-row lg:px-6">
         <p>
           Runs in your browser with zero external requests after page load. Your
           details stay on this device.
