@@ -1,1 +1,223 @@
 @import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --canvas: #f8fafc;
+  --surface: #ffffff;
+  --surface-elevated: #f1f5f9;
+  --stage: #eef2f6;
+  --stage-dot: #cbd5e1;
+  --scrim: rgba(15, 23, 42, 0.48);
+  --ink: #0f172a;
+  --ink-muted: #475569;
+  --ink-subtle: #64748b;
+  --primary: #0f172a;
+  --primary-hover: #1e293b;
+  --primary-ink: #ffffff;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-ink: #ffffff;
+  --accent-subtle: #eff6ff;
+  --accent-subtle-ink: #1e40af;
+  --border: #e2e8f0;
+  --border-control: #64748b;
+  --border-invalid: #b91c1c;
+  --card-ring: rgba(15, 23, 42, 0.14);
+  --danger: #b91c1c;
+  --danger-hover: #991b1b;
+  --danger-bg: #fef2f2;
+  --danger-ink: #991b1b;
+  --danger-text: #b91c1c;
+  --warning-bg: #fffbeb;
+  --warning-ink: #92400e;
+  --success-bg: #ecfdf5;
+  --success-ink: #065f46;
+  --shadow-card-value:
+    0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+  --shadow-popover-value:
+    0 10px 28px -8px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.06);
+  --shadow-preview-value:
+    0 20px 44px -18px rgba(15, 23, 42, 0.24), 0 2px 8px rgba(15, 23, 42, 0.08);
+  --control-height: 2.5rem;
+  --duration-fast: 120ms;
+  --duration-normal: 180ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.dark {
+  --canvas: #0b1120;
+  --surface: #111827;
+  --surface-elevated: #1e293b;
+  --stage: #162033;
+  --stage-dot: #2a3852;
+  --scrim: rgba(2, 6, 23, 0.72);
+  --ink: #f1f5f9;
+  --ink-muted: #cbd5e1;
+  --ink-subtle: #94a3b8;
+  --primary: #f8fafc;
+  --primary-hover: #e2e8f0;
+  --primary-ink: #0f172a;
+  --accent: #60a5fa;
+  --accent-hover: #93c5fd;
+  --accent-ink: #0f172a;
+  --accent-subtle: #172554;
+  --accent-subtle-ink: #93c5fd;
+  --border: #1e293b;
+  --border-control: #64748b;
+  --border-invalid: #f87171;
+  --card-ring: #64748b;
+  --danger: #b91c1c;
+  --danger-hover: #991b1b;
+  --danger-bg: #450a0a;
+  --danger-ink: #fca5a5;
+  --danger-text: #fca5a5;
+  --warning-bg: #451a03;
+  --warning-ink: #fcd34d;
+  --success-bg: #022c22;
+  --success-ink: #6ee7b7;
+  --shadow-card-value: 0 0 0 1px rgba(148, 163, 184, 0.1);
+  --shadow-popover-value:
+    0 14px 32px -8px rgba(2, 6, 23, 0.72), 0 0 0 1px rgba(148, 163, 184, 0.16);
+  --shadow-preview-value: 0 24px 48px -18px rgba(2, 6, 23, 0.8);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-stage: var(--stage);
+  --color-stage-dot: var(--stage-dot);
+  --color-scrim: var(--scrim);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-ink: var(--primary-ink);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-accent-subtle-ink: var(--accent-subtle-ink);
+  --color-border: var(--border);
+  --color-border-control: var(--border-control);
+  --color-border-invalid: var(--border-invalid);
+  --color-card-ring: var(--card-ring);
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-ink: var(--danger-ink);
+  --color-danger-text: var(--danger-text);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-ink: var(--warning-ink);
+  --color-success-bg: var(--success-bg);
+  --color-success-ink: var(--success-ink);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --radius-control: 0.625rem;
+  --radius-card: 0.875rem;
+  --radius-dialog: 1rem;
+  --radius-pill: 9999px;
+
+  --shadow-card: var(--shadow-card-value);
+  --shadow-popover: var(--shadow-popover-value);
+  --shadow-preview: var(--shadow-preview-value);
+
+  --text-page-title: 1.125rem;
+  --text-page-title--line-height: 1.4;
+  --text-page-title--font-weight: 600;
+  --text-page-title--letter-spacing: -0.015em;
+  --text-page-title-lg: 1.5rem;
+  --text-page-title-lg--line-height: 1.3;
+  --text-page-title-lg--font-weight: 600;
+  --text-page-title-lg--letter-spacing: -0.015em;
+  --text-section-title: 1rem;
+  --text-section-title--line-height: 1.4;
+  --text-section-title--font-weight: 600;
+  --text-section-title--letter-spacing: -0.01em;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5;
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.4;
+  --text-label--font-weight: 500;
+  --text-helper: 0.8125rem;
+  --text-helper--line-height: 1.4;
+  --text-mono: 0.8125rem;
+  --text-mono--line-height: 1.45;
+  --text-badge: 0.75rem;
+  --text-badge--line-height: 1.35;
+  --text-badge--font-weight: 500;
+}
+
+@layer base {
+  html {
+    background-color: var(--canvas);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--ink-subtle);
+    opacity: 1;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input:disabled,
+  textarea:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@layer utilities {
+  .bg-dot-grid {
+    background-color: var(--stage);
+    background-image: radial-gradient(var(--stage-dot) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control-height: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  html {
+    scroll-behavior: auto !important;
+  }
+}
